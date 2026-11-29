@@ -456,8 +456,7 @@ const useInventoryStore = create((set, get) => ({
     for (const item of mergedItems) {
       const product = products.find((p) => p.id === item.productId);
       if (!product) return { success: false, message: 'منتج غير موجود' };
-      const wasInEditedReceipt = editReferenceNumber && stockTransactions.some((tx) => tx.type === TRANSACTION_TYPES.STOCK_IN && tx.referenceNumber === editReferenceNumber && tx.productId === item.productId);
-      if (!product.isActive && !wasInEditedReceipt) return { success: false, message: `المنتج "${product.name}" غير نشط` };
+      if (!product.isActive) return { success: false, message: `المنتج "${product.name}" غير نشط` };
 
       const available = calculateWarehouseStock(item.productId, stockTransactions);
       const validation = validateStockAvailability(item.quantityPieces, available, product.name);
