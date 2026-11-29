@@ -16,7 +16,7 @@ import Modal from '../../components/common/Modal';
 import DataTable from '../../components/common/DataTable';
 import SearchInput from '../../components/common/SearchInput';
 import StatusBadge from '../../components/common/StatusBadge';
-import { calculateWarehouseStock } from '../../utils/stockCalculations';
+import { breakdownStockQuantity, calculateWarehouseStock } from '../../utils/stockCalculations';
 import { formatDate, formatDateTime } from '../../utils/formatters';
 import { todayISO } from '../../utils/formatters';
 
@@ -127,6 +127,13 @@ function LoadingForm({ products, salesmen, stockTransactions, initialValues, onS
             const requested = product && item?.quantityShrinks
               ? Math.round(Number(item.quantityShrinks) * product.piecesPerShrink)
               : 0;
+            const palletBreakdown = product
+              ? breakdownStockQuantity(
+                  requested,
+                  product.piecesPerShrink || 24,
+                  product.shrinksPerPallet || 169
+                )
+              : null;
             const totalRequestedForProduct = product
               ? (watchedItems || [])
                   .filter((entry) => entry.productId === item?.productId)
@@ -215,6 +222,26 @@ function LoadingForm({ products, salesmen, stockTransactions, initialValues, onS
                     )}
                   </div>
                 </div>
+
+                {palletBreakdown && requested > 0 && (
+                  <div className="mt-3 rounded-xl border border-blue-100 bg-blue-50/60 px-3 py-2 text-xs text-blue-800 dark:border-sky-900/60 dark:bg-sky-950/30 dark:text-sky-300">
+                    <span className="font-black">
+                      {palletBreakdown.fullPallets > 0
+                        ? `${palletBreakdown.fullPallets.toLocaleString('en-US')} بالتة مقفولة`
+                        : 'لا توجد بالتات مقفولة'}
+                    </span>
+                    {palletBreakdown.remainingShrinks > 0 && (
+                      <span className="font-bold text-gray-600 dark:text-gray-300 mr-2">
+                        + {palletBreakdown.remainingShrinks.toLocaleString('en-US')} شرنك متبقي
+                      </span>
+                    )}
+                    {palletBreakdown.loosePieces > 0 && (
+                      <span className="font-bold text-purple-700 dark:text-purple-300 mr-2">
+                        + {palletBreakdown.loosePieces.toLocaleString('en-US')} قطعة فرط
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 {fields.length > 1 && (
                   <button

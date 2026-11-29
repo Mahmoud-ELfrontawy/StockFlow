@@ -35,10 +35,10 @@ function QuantityCell({ breakdown, colorClass, subBadge }) {
       {/* Pallets (if >= 1 full pallet) */}
       {fullPallets !== 0 && (
         <div className="text-xs font-black text-blue-700 dark:text-sky-400">
-          {fullPallets.toLocaleString('en-US')} بالتة
+          {fullPallets.toLocaleString('en-US')} بالتة مقفولة
           {remainingShrinks !== 0 && (
             <span className="font-semibold text-gray-500 dark:text-gray-400 mr-1">
-              ({remainingShrinks.toLocaleString('en-US')} ش فك)
+              ({remainingShrinks.toLocaleString('en-US')} شرنك متبقية)
             </span>
           )}
         </div>
@@ -99,17 +99,23 @@ function HeroSummaryCard({
       <div className="grid grid-cols-3 gap-3 text-center mb-3">
         <div className="bg-white/85 dark:bg-slate-900/75 rounded-2xl py-3.5 px-2.5 border border-black/5 dark:border-white/10">
           <span className="text-xs sm:text-sm font-bold text-gray-500 dark:text-gray-400 block mb-1">
-            بالتات
+            بالتات مقفولة
           </span>
           <span className={`text-3xl sm:text-4xl font-black leading-tight block ${mainClass}`}>
             {pallets.toLocaleString('en-US')}
           </span>
-          {remainingShrinks > 0 ? (
+          {pallets > 0 && remainingShrinks > 0 ? (
             <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 block mt-1">
-              +{remainingShrinks.toLocaleString('en-US')} ش فك
+              +{remainingShrinks.toLocaleString('en-US')} شرنك متبقية
             </span>
+          ) : pallets > 0 ? (
+            <span className="text-xs text-gray-400 block mt-1">بالتات مقفولة كاملة</span>
           ) : (
-            <span className="text-xs text-gray-400 block mt-1">بالتة مقفولة</span>
+            <span className="text-xs text-gray-400 block mt-1">
+              {remainingShrinks > 0
+                ? `${remainingShrinks.toLocaleString('en-US')} شرنك متبقية`
+                : 'لا توجد بالته مقفولة'}
+            </span>
           )}
         </div>
 
